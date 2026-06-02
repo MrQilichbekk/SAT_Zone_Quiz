@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAT Zone — Lug'at O'yini</title>
+<style>
+  :root{
+    --navy:#0b1f3a;
+    --navy2:#13294b;
+    --blue:#2f7df6;
+    --blue-soft:#7eb0ff;
+    --bg:#0b1f3a;
+    --card:#13294b;
+    --card2:#1c3a66;
+    --green:#22c55e;
+    --red:#ef4444;
+    --text:#eaf1ff;
+    --muted:#9fb3d1;
+    --ring:rgba(47,125,246,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 800px at 50% -10%, #16335c 0%, var(--bg) 55%);
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.45;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;padding:10px 0 20px}
+  .logo{
+    font-weight:800;font-size:22px;letter-spacing:.5px;
+    display:flex;align-items:center;gap:2px;
+  }
+  .logo .zone{color:var(--blue)}
+  .logo .badge{
+    font-size:11px;font-weight:700;color:var(--muted);
+    border:1px solid rgba(255,255,255,.15);border-radius:999px;
+    padding:3px 10px;margin-left:8px;
+  }
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,#10233f 100%);
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:18px;padding:18px;margin-bottom:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--blue-soft);margin:0 0 12px;font-weight:700}
+
+  .grid{display:grid;gap:10px}
+  .grid.two{grid-template-columns:1fr 1fr}
+
+  .opt,.btn,.chip{
+    cursor:pointer;border:none;font-family:inherit;font-size:16px;
+    border-radius:14px;transition:transform .08s ease, background .15s, border-color .15s;
+    color:var(--text);
+  }
+  .opt:active,.btn:active{transform:scale(.98)}
+
+  .chip{
+    background:var(--card2);border:1px solid rgba(255,255,255,.08);
+    padding:14px 14px;text-align:right;font-weight:600;
+  }
+  .chip.active{border-color:var(--blue);background:rgba(47,125,246,.18)}
+  .chip .count{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+
+  .btn{
+    background:var(--blue);font-weight:700;padding:15px 18px;width:100%;
+    text-align:center;font-size:17px;
+  }
+  .btn.secondary{background:var(--card2);border:1px solid rgba(255,255,255,.1)}
+  .btn.small{padding:10px 14px;font-size:14px;width:auto}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .mode-btn{
+    background:var(--card2);border:1px solid rgba(255,255,255,.08);
+    padding:16px;border-radius:14px;cursor:pointer;text-align:center;
+  }
+  .mode-btn.active{border-color:var(--blue);background:rgba(47,125,246,.18)}
+  .mode-btn .em{font-size:24px;display:block;margin-bottom:6px}
+  .mode-btn .t{font-weight:700}
+  .mode-btn .d{font-size:12px;color:var(--muted)}
+
+  /* Quiz */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+  .progress{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:var(--blue);width:0%;transition:width .3s}
+  .score{font-weight:700;font-size:14px;white-space:nowrap}
+  .qmeta{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .qword{font-size:30px;font-weight:800;margin:2px 0 4px;line-height:1.2}
+  .qpron{color:var(--blue-soft);font-size:15px;margin-bottom:18px}
+
+  .opt{
+    background:var(--card2);border:1px solid rgba(255,255,255,.08);
+    padding:16px;text-align:left;font-weight:600;display:flex;align-items:center;gap:10px;
+  }
+  .opt .k{
+    width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.08);
+    display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);flex-shrink:0;
+  }
+  .opt.correct{background:rgba(34,197,94,.18);border-color:var(--green)}
+  .opt.wrong{background:rgba(239,68,68,.16);border-color:var(--red)}
+  .opt[disabled]{cursor:default}
+
+  /* Matching */
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .match-col{display:grid;gap:10px;align-content:start}
+  .mtile{
+    background:var(--card2);border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;padding:14px;cursor:pointer;font-weight:600;font-size:15px;text-align:center;
+    min-height:54px;display:flex;align-items:center;justify-content:center;
+  }
+  .mtile.sel{border-color:var(--blue);background:rgba(47,125,246,.22)}
+  .mtile.done{opacity:.25;cursor:default;border-style:dashed}
+  .mtile.flash-ok{border-color:var(--green);background:rgba(34,197,94,.25)}
+  .mtile.flash-bad{border-color:var(--red);background:rgba(239,68,68,.22)}
+
+  .feedback{margin-top:14px;font-weight:700;min-height:24px}
+  .feedback.ok{color:var(--green)}
+  .feedback.bad{color:var(--red)}
+  .ans-hint{color:var(--muted);font-weight:500;font-size:14px}
+
+  .center{text-align:center}
+  .big-num{font-size:54px;font-weight:800;color:var(--blue)}
+  .muted{color:var(--muted)}
+  .hidden{display:none!important}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .btn{flex:1;width:auto}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+  label.toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-top:8px;cursor:pointer}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">SAT <span class="zone">ZONE</span><span class="badge">Lug'at o'yini</span></div>
+  </header>
+
+  <!-- ================= SETUP ================= -->
+  <div id="setup">
+    <div class="card">
+      <p class="section-title">1. Mavzuni tanlang</p>
+      <div id="topicGrid" class="grid"></div>
+      <label class="toggle"><input type="checkbox" id="allTopics"> Barcha mavzular birga</label>
+    </div>
+
+    <div class="card">
+      <p class="section-title">2. O'yin turi</p>
+      <div class="mode-row">
+        <div class="mode-btn active" data-mode="mcq">
+          <span class="em">📝</span><span class="t">Variantli test</span>
+          <span class="d">4 ta javobdan birini tanlang</span>
+        </div>
+        <div class="mode-btn" data-mode="match">
+          <span class="em">🔗</span><span class="t">Moslashtirish</span>
+          <span class="d">Juftlarni topib bog'lang</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" id="startBtn">O'yinni boshlash →</button>
+    <footer>SAT Zone Academy · Expressions · Lines · Interpreting Linear Models</footer>
+  </div>
+
+  <!-- ================= MCQ ================= -->
+  <div id="mcq" class="hidden">
+    <div class="card">
+      <div class="topbar">
+        <button class="btn secondary small" id="mcqQuit">‹ Chiqish</button>
+        <div class="progress"><i id="mcqBar"></i></div>
+        <div class="score" id="mcqScore">0 / 0</div>
+      </div>
+      <div class="qmeta" id="mcqDir">Inglizcha → O'zbekcha</div>
+      <div class="qword" id="mcqWord">—</div>
+      <div class="qpron" id="mcqPron"></div>
+      <div class="grid" id="mcqOpts"></div>
+      <div class="feedback" id="mcqFb"></div>
+      <button class="btn hidden" id="mcqNext" style="margin-top:14px">Keyingisi →</button>
+    </div>
+  </div>
+
+  <!-- ================= MATCH ================= -->
+  <div id="match" class="hidden">
+    <div class="card">
+      <div class="topbar">
+        <button class="btn secondary small" id="matchQuit">‹ Chiqish</button>
+        <div class="progress"><i id="matchBar"></i></div>
+        <div class="score" id="matchScore">0</div>
+      </div>
+      <div class="qmeta">Juftlarni bog'lang — chapdan birini, o'ngdan mosini bosing</div>
+      <div class="match-grid" style="margin-top:10px">
+        <div class="match-col" id="matchLeft"></div>
+        <div class="match-col" id="matchRight"></div>
+      </div>
+      <div class="feedback" id="matchFb"></div>
+      <button class="btn hidden" id="matchNext" style="margin-top:14px">Keyingi to'plam →</button>
+    </div>
+  </div>
+
+  <!-- ================= RESULT ================= -->
+  <div id="result" class="hidden">
+    <div class="card center">
+      <p class="section-title">Natija</p>
+      <div class="big-num" id="resPct">0%</div>
+      <p id="resLine" class="muted"></p>
+      <p id="resMsg" style="font-weight:700;font-size:18px"></p>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="resAgain">Qayta o'ynash</button>
+        <button class="btn secondary" id="resHome">Bosh menyu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ VOCABULARY DATA ============ */
+const TOPICS = {
+  expr: {
+    name: "Expressions",
+    words: [
+      ["Expression","ik-SPRE-shәn","Ifoda"],
+      ["Equivalent","i-KWI-vә-lәnt","Teng kuchli / ekvivalent"],
+      ["Polynomial","po-li-NO-mi-әl","Ko'phad"],
+      ["Term","term","Had"],
+      ["Like terms","layk termz","O'xshash hadlar"],
+      ["Coefficient","ko-i-FI-shәnt","Koeffitsient"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Variable","VE-ri-ә-bәl","O'zgaruvchi"],
+      ["Distribute","di-STRI-byut","Qavsni ochish"],
+      ["Simplify","SIM-pli-fay","Soddalashtirish"],
+      ["Factor","FAK-tәr","Ko'paytuvchilarga ajratish"],
+      ["Common factor","KO-mәn FAK-tәr","Umumiy ko'paytuvchi"],
+      ["GCF","ji-si-ef","Eng katta umumiy bo'luvchi"],
+      ["Sum","sam","Yig'indi"],
+      ["Difference","DI-fә-rәns","Ayirma"],
+      ["Product","PRO-dәkt","Ko'paytma"],
+      ["Quotient","KWO-shәnt","Bo'linma"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["In terms of","in termz ov","…orqali ifodalash"],
+      ["Ratio","REY-shio","Nisbat"],
+      ["Fraction","FRAK-shәn","Kasr"],
+      ["Numerator","NYU-mә-rey-tәr","Surat"],
+      ["Denominator","di-NO-mi-ney-tәr","Maxraj"],
+      ["Function","FANK-shәn","Funksiya"],
+      ["Defines","di-FAYNZ","Aniqlaydi"],
+      ["Perimeter","pә-RI-mi-tәr","Perimetr"],
+      ["Square","skwer","Kvadrat"],
+      ["Equilateral triangle","i-kwi-LA-tә-rәl TRAY-an-gәl","Teng tomonli uchburchak"],
+      ["Side length","sayd lenth","Tomon uzunligi"]
+    ]
+  },
+  lines: {
+    name: "Lines",
+    words: [
+      ["Slope","slop","Burchak koeffitsenti"],
+      ["Rise","rayz","Ko'tarilish"],
+      ["Run","ran","Yugurish"],
+      ["y-intercept","way-IN-tәr-sept","y o'qini kesish nuqtasi"],
+      ["x-intercept","eks-IN-tәr-sept","x o'qini kesish nuqtasi"],
+      ["Slope-intercept form","slop-IN-tәr-sept form","y=mx+b ko'rinishi"],
+      ["Point-slope form","poynt-slop form","Nuqta-burchak ko'rinishi"],
+      ["Standard form","STAN-dәrd form","Ax+By=C ko'rinishi"],
+      ["Linear function","LI-ni-әr FANK-shәn","Chiziqli funksiya"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["Parallel lines","PA-rә-lel laynz","Parallel chiziqlar"],
+      ["Perpendicular lines","pәr-pәn-DI-kyu-lәr laynz","Perpendikulyar chiziqlar"],
+      ["Increasing line","in-KRI-sing layn","O'suvchi chiziq"],
+      ["Decreasing line","di-KRI-sing layn","Kamayuvchi chiziq"],
+      ["Horizontal","ho-ri-ZON-tәl","Gorizontal"],
+      ["Vertical","VER-ti-kәl","Vertikal"],
+      ["Undefined slope","an-di-FAYND slop","Aniqlanmagan slope"],
+      ["xy-plane","eks-way pleyn","Koordinata tekisligi"],
+      ["Origin","O-ri-jin","Koordinata boshi"],
+      ["Point","poynt","Nuqta"],
+      ["Coordinates","ko-OR-di-nәts","Koordinatalar"],
+      ["Segment","SEG-mәnt","Kesma"],
+      ["Endpoint","END-poynt","Uchki nuqta"],
+      ["Pass through","pas thru","Orqali o'tadi"],
+      ["Intersect","in-tәr-SEKT","Kesishadi"],
+      ["Translate","trans-LEYT","Siljitish"],
+      ["Midpoint","MID-poynt","O'rta nuqta"],
+      ["Distance","DIS-tәns","Masofa"],
+      ["Length","lenth","Uzunlik"],
+      ["Ratio","REY-shio","Nisbat"],
+      ["Increases by","in-KRI-siz bay","…ga oshadi"],
+      ["Decreases by","di-KRI-siz bay","…ga kamayadi"]
+    ]
+  },
+  interp: {
+    name: "Interpreting Linear Models",
+    words: [
+      ["Linear model","LI-ni-әr MO-dәl","Chiziqli model"],
+      ["Slope","slop","Burchak koeffitsenti"],
+      ["y-intercept","way-IN-tәr-sept","Boshlang'ich qiymat"],
+      ["Initial value","i-NI-shәl VAL-yu","Boshlang'ich qiymat"],
+      ["Rate of change","reyt ov cheynj","O'zgarish tezligi"],
+      ["Per unit","pәr YU-nit","Har bittasiga"],
+      ["Constant rate","KON-stәnt reyt","Doimiy tezlik"],
+      ["Represent","re-pri-ZENT","Ko'rsatmoq"],
+      ["Interpretation","in-tәr-pri-TEY-shәn","Ta'rif berish"],
+      ["Model","MO-dәl","Modellashtirmoq"],
+      ["Estimate","ES-ti-meyt","Taxminan baholash"],
+      ["Increase by","in-KRIS bay","…ga oshmoq"],
+      ["Decrease by","di-KRIS bay","…ga kamaymoq"],
+      ["Drop","drop","Tushmoq"],
+      ["Rise","rayz","Ko'tarilmoq"],
+      ["Each additional","ich ә-DI-shә-nәl","Har bir qo'shimcha"],
+      ["Every","EV-ri","Har"],
+      ["Annual","A-nyu-әl","Yillik"],
+      ["Monthly","MANTH-li","Oylik"],
+      ["Since","sins","…dan beri"],
+      ["After","AF-tәr","…dan keyin"],
+      ["Price","prays","Narx"],
+      ["Cost","kost","Narx / xarajat"],
+      ["Total cost","TO-tәl kost","Umumiy xarajat"],
+      ["Revenue","RE-vә-nyu","Daromad"],
+      ["Profit","PRO-fit","Foyda"],
+      ["Flat fee","flat fi","Bir martalik to'lov"],
+      ["Charge","charj","Ortib qo'ymoq / to'lov"],
+      ["Deposit","di-PO-zit","Garov puli"],
+      ["Rent","rent","Ijaraga olmoq"],
+      ["Purchase","PER-chәs","Sotib olmoq"],
+      ["Manufacture","ma-nyu-FAK-chәr","Ishlab chiqarmoq"],
+      ["Pressure","PRE-shәr","Bosim"],
+      ["Altitude","AL-ti-tyud","Balandlik"],
+      ["Weight","weyt","Vazn"],
+      ["Temperature","TEM-prә-chәr","Harorat"],
+      ["Speed","spid","Tezlik"],
+      ["Distance","DIS-tәns","Masofa"],
+      ["Population","po-pyu-LEY-shәn","Aholi soni"],
+      ["Bacteria","bak-TI-ri-ә","Bakteriyalar"],
+      ["Membership","MEM-bәr-ship","A'zolik"],
+      ["Wingspan","WING-span","Qanot uzunligi"]
+    ]
+  },
+  exp_rad: {
+    name: "Exponents & Radicals",
+    words: [
+      ["Addition","ә-DI-shәn","Qo'shish"],
+      ["Subtraction","sәb-TRAK-shәn","Ayirish"],
+      ["Multiplication","mul-ti-pli-KEY-shәn","Ko'paytirish"],
+      ["Division","di-VI-zhәn","Bo'lish"],
+      ["Sum","sam","Yig'indi"],
+      ["Difference","DI-frәns","Ayirma"],
+      ["Product","PRO-dakt","Ko'paytma"],
+      ["Quotient","KWO-shәnt","Bo'linma"],
+      ["Twice","twais","Ikki marta"],
+      ["Times","taimz","Marta"],
+      ["Increased by","in-KRIST bai","…ga oshirilgan"],
+      ["Decreased by","di-KRIST bai","…ga kamaytirilgan"],
+      ["More than","mor dhan","…dan ko'p"],
+      ["Less than","les dhan","…dan kam"],
+      ["Per / Each","pәr / ich","Har bittasi uchun"],
+      ["Variable","VE-ri-ә-bәl","O'zgaruvchi"],
+      ["Expression","ik-SPRE-shәn","Ifoda"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Coefficient","ko-i-FI-shәnt","Koeffitsient"],
+      ["Term","tәrm","Had"],
+      ["Value","VAL-yu","Qiymat"],
+      ["Equivalent","i-KWI-vә-lәnt","Teng kuchli"],
+      ["Solve","solv","Yechmoq"],
+      ["Substitute","SAB-sti-tyut","O'rniga qo'ymoq"],
+      ["Power","PAU-әr","Daraja"],
+      ["Base","beys","Asos"],
+      ["Exponent","EKS-po-nәnt","Daraja ko'rsatkichi"],
+      ["Squared","skwerd","Kvadrat"],
+      ["Cubed","kyubd","Kub"],
+      ["To the power of","tu dhә PAU-әr ov","…darajada"],
+      ["Square root","skwer rut","Kvadrat ildiz"],
+      ["Cube root","kyub rut","Kub ildiz"],
+      ["Radical","RA-di-kәl","Ildiz belgisi"],
+      ["Root","rut","Ildiz"],
+      ["Number line","NAM-bәr lain","Son o'qi"],
+      ["Origin","O-ri-jin","Koordinata boshi"],
+      ["Positive number","PO-zi-tiv NAM-bәr","Musbat son"],
+      ["Negative number","NE-gә-tiv NAM-bәr","Manfiy son"],
+      ["Natural numbers","NA-chә-rәl NAM-bәrz","Natural sonlar"],
+      ["Whole numbers","houl NAM-bәrz","Butun nomanfiy sonlar"],
+      ["Integers","IN-tә-jәrz","Butun sonlar"],
+      ["Rational numbers","RA-shә-nәl NAM-bәrz","Ratsional sonlar"],
+      ["Irrational numbers","i-RA-shә-nәl NAM-bәrz","Irratsional sonlar"],
+      ["Decimal","DE-si-mәl","O'nli kasr"],
+      ["Opposite","O-pә-zit","Qarama-qarshi son"]
+    ]
+  },
+  func: {
+    name: "Functions",
+    words: [
+      ["Function","FANK-shәn","Funksiya"],
+      ["Defined by","di-FAIND bai","…orqali aniqlangan"],
+      ["Value","VAL-yu","Qiymat"],
+      ["Input","IN-put","Kirish qiymati"],
+      ["Output","AUT-put","Chiqish qiymati"],
+      ["Substitute","SAB-sti-tyut","O'rniga qo'ymoq"],
+      ["Domain","do-MEYN","Aniqlanish sohasi"],
+      ["Range","reynj","Qiymatlar sohasi"],
+      ["Linear function","LI-ni-әr FANK-shәn","Chiziqli funksiya"],
+      ["Quadratic function","kwo-DRA-tik FANK-shәn","Kvadrat funksiya"],
+      ["Composition","kom-pә-ZI-shәn","Funksiyalar kompozitsiyasi"],
+      ["Inverse function","IN-vәrs FANK-shәn","Teskari funksiya"],
+      ["For all values of","for ol VAL-yuz ov","Barcha qiymatlar uchun"],
+      ["Satisfies","SA-tis-faiz","Qanoatlantirmoq"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Graph","graf","Grafik"],
+      ["Zeros","ZI-roz","Funksiya ildizlari"],
+      ["Roots","ruts","Ildizlar"],
+      ["x-intercept","eks IN-tәr-sept","x o'qini kesish nuqtasi"],
+      ["y-intercept","wai IN-tәr-sept","y o'qini kesish nuqtasi"],
+      ["Maximum","MAK-si-mәm","Eng katta qiymat"],
+      ["Minimum","MI-ni-mәm","Eng kichik qiymat"],
+      ["Distinct","dis-TINKT","Bir-biridan farqli"],
+      ["Solutions","sә-LU-shәnz","Yechimlar"],
+      ["Passes through","PA-siz thru","…orqali o'tadi"],
+      ["Contains the point","kәn-TEYNZ dhә point","nuqtani o'z ichiga oladi"],
+      ["Translate","trans-LEYT","Siljitish"],
+      ["Translated up","trans-LEY-tid ap","Yuqoriga siljitilgan"],
+      ["Translated down","trans-LEY-tid daun","Pastga siljitilgan"],
+      ["Translated left","trans-LEY-tid left","Chapga siljitilgan"],
+      ["Translated right","trans-LEY-tid rait","O'ngga siljitilgan"],
+      ["Units","YU-nits","Birliklar"],
+      ["Reflected","ri-FLEK-tid","Aks ettirilgan"]
+    ]
+  },
+  quad: {
+    name: "Quadratics",
+    words: [
+      ["Quadratic","kwo-DRA-tik","Kvadrat (2-darajali)"],
+      ["Quadratic equation","kwo-DRA-tik i-KWEY-zhәn","Kvadrat tenglama"],
+      ["Quadratic function","kwo-DRA-tik FANK-shәn","Kvadrat funksiya"],
+      ["Polynomial","po-li-NO-mi-әl","Ko'phad"],
+      ["Expression","ik-SPRE-shәn","Ifoda"],
+      ["Equivalent","i-KWI-vә-lәnt","Teng kuchli"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Coefficient","ko-i-FI-shәnt","Koeffitsient"],
+      ["Root","rut","Ildiz"],
+      ["Roots","ruts","Ildizlar"],
+      ["Solution","sә-LU-shәn","Yechim"],
+      ["Solutions","sә-LU-shәnz","Yechimlar"],
+      ["Zero of a function","ZI-ro ov ә FANK-shәn","Funksiya nuli"],
+      ["x-intercept","eks IN-tәr-sept","x o'qini kesish nuqtasi"],
+      ["y-intercept","wai IN-tәr-sept","y o'qini kesish nuqtasi"],
+      ["Factor","FAK-tәr","Ko'paytuvchi"],
+      ["Factor (verb)","FAK-tәr","Ko'paytuvchilarga ajratmoq"],
+      ["Sum of the solutions","sam ov dhә sә-LU-shәnz","Ildizlar yig'indisi"],
+      ["Product of the solutions","PRO-dakt ov dhә sә-LU-shәnz","Ildizlar ko'paytmasi"],
+      ["Real solution","ril sә-LU-shәn","Haqiqiy yechim"],
+      ["No real solution","no ril sә-LU-shәn","Haqiqiy yechim yo'q"],
+      ["Distinct","dis-TINKT","Bir-biridan farqli"],
+      ["Parabola","pә-RA-bә-lә","Parabola"],
+      ["Vertex","VәR-teks","Uchi (cho'qqisi)"],
+      ["Vertex form","VәR-teks form","Uchi bilan ko'rinish"],
+      ["Standard form","STAN-dәrd form","Standard ko'rinish"],
+      ["Factored form","FAK-tәrd form","Ko'paytuvchili ko'rinish"],
+      ["Axis of symmetry","AK-sis ov SI-mi-tri","Simmetriya o'qi"],
+      ["Opens upward","OU-pәnz AP-wәrd","Yuqoriga ochiladi"],
+      ["Opens downward","OU-pәnz DAUN-wәrd","Pastga ochiladi"],
+      ["Maximum value","MAK-si-mәm VAL-yu","Eng katta qiymat"],
+      ["Minimum value","MI-ni-mәm VAL-yu","Eng kichik qiymat"],
+      ["Tangent","TAN-jәnt","Urinma"],
+      ["Discriminant","dis-KRI-mi-nәnt","Diskriminant"],
+      ["Height","hait","Balandlik"],
+      ["Launch","lonch","Uchirilmoq / otmoq"],
+      ["Reach","rich","Yetmoq / erishmoq"],
+      ["Model","MO-dәl","Modellashtirmoq"],
+      ["After","AF-tәr","Keyin"],
+      ["Hits the ground","hits dhә graund","Yerga tushadi"],
+      ["Initial","i-NI-shәl","Boshlang'ich"]
+    ]
+  },
+  sys: {
+    name: "System of Equations",
+    words: [
+      ["System of equations","SIS-tәm ov i-KWEY-zhәnz","Tenglamalar sistemasi"],
+      ["Linear equation","LI-ni-әr i-KWEY-zhәn","Chiziqli tenglama"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["Above (the equation)","ә-BAV","Yuqoridagi"],
+      ["Below (the equation)","bi-LO","Pastdagi"],
+      ["Given","GI-vәn","Berilgan"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Coefficient","ko-i-FI-shәnt","Koeffitsient"],
+      ["Substitute","SAB-sti-tyut","O'rniga qo'ymoq"],
+      ["Eliminate","i-LI-mi-neyt","Yo'q qilmoq"],
+      ["Variable","VE-ri-ә-bәl","O'zgaruvchi"],
+      ["Solution","sә-LU-shәn","Yechim"],
+      ["Solution to the system","sә-LU-shәn tu dhә SIS-tәm","Sistemaning yechimi"],
+      ["Exactly one solution","ig-ZAKT-li wan sә-LU-shәn","Aniq bitta yechim"],
+      ["Infinitely many solutions","in-FI-nit-li me-ni sә-LU-shәnz","Cheksiz ko'p yechim"],
+      ["No solution","no sә-LU-shәn","Yechimi yo'q"],
+      ["Possible value","PO-si-bәl VAL-yu","Bo'la oladigan qiymat"],
+      ["Satisfies","SA-tis-faiz","Qanoatlantiradi"],
+      ["Real solution","ril sә-LU-shәn","Haqiqiy yechim"],
+      ["Graph","graf","Grafik"],
+      ["xy-plane","eks-wai pleyn","xy-tekisligi"],
+      ["Intersect","in-tәr-SEKT","Kesishmoq"],
+      ["Intersect at a point","in-tәr-SEKT at ә point","Nuqtada kesishadi"],
+      ["Intersection point","in-tәr-SEK-shәn point","Kesishish nuqtasi"],
+      ["Lines","lainz","To'g'ri chiziqlar"],
+      ["Point (x,y)","point","(x,y) nuqtasi"],
+      ["Where (such that)","wer","Bu yerda (shartda)"],
+      ["x-coordinate","eks ko-OR-di-nәt","x-koordinatasi"],
+      ["y-coordinate","wai ko-OR-di-nәt","y-koordinatasi"],
+      ["Slope","slop","Burchak koeffitsienti"],
+      ["Total","TO-tәl","Jami / umumiy"],
+      ["Each","ich","Har bir"],
+      ["Together","tu-GE-dhәr","Birgalikda"],
+      ["Only","ON-li","Faqat"],
+      ["Spend / Spent","spend / spent","Sarflamoq"],
+      ["Cost / Costs","kost","Narxi"],
+      ["Price","prais","Narx"],
+      ["Buy / Bought","bai / bot","Sotib olmoq"],
+      ["Sold","sold","Sotilgan"],
+      ["Plant / Plants","plant","Ko'chat"],
+      ["Order","OR-dәr","Buyurtma berish"],
+      ["How many","hau me-ni","Nechta"]
+    ]
+  },
+  synth: {
+    name: "Synthetic Division",
+    words: [
+      ["Synthetic division","sin-THE-tik di-VI-zhәn","Yuzaki bo'lish"],
+      ["Polynomial division","po-li-NO-mi-әl di-VI-zhәn","Ko'phadlarni bo'lish"],
+      ["Divide","di-VAID","Bo'lmoq"],
+      ["Divided by","di-VAI-did bai","…ga bo'linadi"],
+      ["Dividend","DI-vi-dend","Bo'linuvchi"],
+      ["Divisor","di-VAI-zәr","Bo'luvchi"],
+      ["Quotient","KWO-shәnt","Bo'linma"],
+      ["Remainder","ri-MEYN-dәr","Qoldiq"],
+      ["Result","ri-ZALT","Natija"],
+      ["Polynomial","po-li-NO-mi-әl","Ko'phad"],
+      ["Factor","FAK-tәr","Ko'paytuvchi"],
+      ["Factor of p(x)","FAK-tәr ov pi eks","p(x) ning ko'paytuvchisi"],
+      ["Divisible by","di-VI-zi-bәl bai","Qoldiqsiz bo'linadi"],
+      ["Equivalent form","i-KWI-vә-lәnt form","Teng kuchli ko'rinish"],
+      ["Expression","ik-SPRE-shәn","Ifoda"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["In terms of x","in tәrmz ov eks","x orqali ifodalangan"],
+      ["Zero of polynomial","ZI-ro ov po-li-NO-mi-әl","Ko'phadning ildizi"],
+      ["Table","TEY-bәl","Jadval"],
+      ["Some values","sam VAL-yuz","Ba'zi qiymatlar"],
+      ["Value of p(x)","VAL-yu ov pi eks","p(x) ning qiymati"],
+      ["Must be","mast bi","Bo'lishi kerak"],
+      ["Could be","kud bi","Bo'la oladi"],
+      ["Written as","RI-tәn az","…kabi yozilgan"],
+      ["Equivalent to","i-KWI-vә-lәnt tu","…ga teng kuchli"]
+    ]
+  },
+  abs: {
+    name: "Absolute Value",
+    words: [
+      ["Absolute value","AB-sә-lut VAL-yu","Mutlaq qiymat (modul)"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["Equation above","i-KWEY-zhәn ә-BAV","Yuqoridagi tenglama"],
+      ["Equation below","i-KWEY-zhәn bi-LO","Pastdagi tenglama"],
+      ["Inequality","in-i-KWO-li-ti","Tengsizlik"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Value","VAL-yu","Qiymat"],
+      ["Function defined by","FANK-shәn di-FAIND bai","…orqali aniqlangan funksiya"],
+      ["Solution","sә-LU-shәn","Yechim"],
+      ["Positive value","PO-zi-tiv VAL-yu","Musbat qiymat"],
+      ["Negative solution","NE-gә-tiv sә-LU-shәn","Manfiy yechim"],
+      ["Other solution","A-dhәr sә-LU-shәn","Boshqa (ikkinchi) yechim"],
+      ["Sum of solutions","sam ov sә-LU-shәnz","Yechimlar yig'indisi"],
+      ["All possible solutions","ol PO-si-bәl sә-LU-shәnz","Barcha mumkin yechimlar"],
+      ["Solution set","sә-LU-shәn set","Yechimlar to'plami"],
+      ["Possible value","PO-si-bәl VAL-yu","Bo'la oladigan qiymat"],
+      ["Least possible","list PO-si-bәl","Eng kichik mumkin"],
+      ["Greatest possible","GREY-tist PO-si-bәl","Eng katta mumkin"],
+      ["Smallest possible","SMO-list PO-si-bәl","Eng kichik"],
+      ["Extraneous solution","ik-STREY-ni-әs sә-LU-shәn","Begona yechim"],
+      ["One solution","wan sә-LU-shәn","Bitta yechim"],
+      ["No solution","no sә-LU-shәn","Yechim yo'q"],
+      ["Infinite solutions","IN-fi-nit sә-LU-shәnz","Cheksiz ko'p yechim"],
+      ["Has no solution","haz no sә-LU-shәn","Yechimga ega emas"],
+      ["Has one solution","haz wan sә-LU-shәn","Bitta yechimga ega"],
+      ["For the equation","for dhә i-KWEY-zhәn","Tenglama uchun"],
+      ["For what value of","for wot VAL-yu ov","Qaysi qiymat uchun"],
+      ["Which of the following","wich ov dhә FO-lo-ing","Qaysi biri"],
+      ["Given equation","GI-vәn i-KWEY-zhәn","Berilgan tenglama"],
+      ["Above","ә-BAV","Yuqorida"],
+      ["Below","bi-LO","Pastda"]
+    ]
+  },
+  percent: {
+    name: "Percent",
+    words: [
+      ["Percent","pәr-SENT","Foiz"],
+      ["Percentage","pәr-SEN-tij","Foiz miqdori"],
+      ["Percent of","pәr-SENT ov","…ning foizi"],
+      ["What percent","wot pәr-SENT","Necha foiz"],
+      ["Equivalent to","i-KWI-vә-lәnt tu","…ga teng"],
+      ["Value","VAL-yu","Qiymat"],
+      ["Quantity","KWON-ti-ti","Miqdor"],
+      ["Approximately","ә-PROK-si-mit-li","Taxminan"],
+      ["Percent change","pәr-SENT cheynj","Foiz o'zgarishi"],
+      ["Percent increase","pәr-SENT in-KRIS","Foiz ortishi"],
+      ["Percent decrease","pәr-SENT di-KRIS","Foiz kamayishi"],
+      ["Original / Initial value","ә-RI-ji-nәl VAL-yu","Boshlang'ich qiymat"],
+      ["New / Final value","FAI-nәl VAL-yu","Yangi / oxirgi qiymat"],
+      ["Discount","DIS-kaunt","Chegirma"],
+      ["Sales tax","seylz taks","Soliq"],
+      ["Markup","MAR-kap","Ustama"],
+      ["Interest","IN-trist","Foiz (bank)"],
+      ["Compounded annually","kәm-PAUN-did A-nyu-ә-li","Yillik to'planadi"],
+      ["Deposit","di-PO-zit","Boshlang'ich pul"],
+      ["Ratio","REY-shio","Nisbat"],
+      ["Proportion","prә-POR-shәn","Proportsiya"],
+      ["Rate","reyt","Tezlik, daraja"],
+      ["At this rate","at dhis reyt","Shu tezlikda"],
+      ["Constant ratio","KON-stәnt REY-shio","O'zgarmas nisbat"],
+      ["Average speed","A-vә-rij spid","O'rtacha tezlik"],
+      ["Per","pәr","Har"],
+      ["Per second","pәr SE-kәnd","Sekundiga"],
+      ["Total","TO-tәl","Jami"],
+      ["Express in terms of","ik-SPRES in tәrmz ov","…orqali ifodalash"],
+      ["Purchase","PәR-chәs","Sotib olmoq"],
+      ["Sell","sel","Sotmoq"],
+      ["Earn","әrn","Topmoq (pul)"],
+      ["Save","seyv","Tejamoq"],
+      ["Spend","spend","Sarflamoq"],
+      ["Initial deposit","i-NI-shәl di-PO-zit","Boshlang'ich pul"],
+      ["After t years","AF-tәr ti yirz","t yildan keyin"],
+      ["Mass","mas","Massa"],
+      ["Population","po-pyu-LEY-shәn","Populyatsiya, soni"]
+    ]
+  },
+  expgrowth: {
+    name: "Exponential Growth",
+    words: [
+      ["Exponential function","eks-pә-NEN-shәl FANK-shәn","Eksponensial funksiya"],
+      ["Exponential growth","eks-pә-NEN-shәl groth","Eksponensial o'sish"],
+      ["Exponential decay","eks-pә-NEN-shәl di-KEY","Eksponensial kamayish (yemirilish)"],
+      ["Initial value","i-NI-shәl VAL-yu","Boshlang'ich qiymat"],
+      ["Base","beys","Asos"],
+      ["Increase by","in-KRIS bai","…ga ortish"],
+      ["Decrease by","di-KRIS bai","…ga kamayish"],
+      ["Double / Doubling","DA-bәl","Ikki barobar oshish"],
+      ["Half / Half-life","half","Yarmi / Yarim yemirilish davri"],
+      ["Rate","reyt","Daraja, tezlik"],
+      ["Annually","A-nyu-ә-li","Yillik"],
+      ["Each year / Every year","ich yir","Har yili"],
+      ["Per year","pәr yir","Yiliga"],
+      ["After t years","AF-tәr ti yirz","t yildan keyin"],
+      ["Period","PIR-iәd","Davr"],
+      ["Compounded annually","kәm-PAUN-did A-nyu-ә-li","Yillik to'planadi"],
+      ["Every n months","E-vri en manths","Har n oyda"],
+      ["Doubling period","DA-bling PIR-iәd","Ikki barobar oshish davri"],
+      ["Function","FANK-shәn","Funksiya"],
+      ["Equation","i-KWEY-zhәn","Tenglama"],
+      ["Coefficient","ko-i-FI-shәnt","Koeffitsient"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Y-intercept","wai IN-tәr-sept","y o'qini kesish nuqtasi"],
+      ["Equivalent form","i-KWI-vә-lәnt form","Teng kuchli ko'rinish"],
+      ["Best interpretation","best in-tәr-pri-TEY-shәn","Eng to'g'ri talqin"],
+      ["In terms of","in tәrmz ov","…orqali ifodalangan"],
+      ["Approximately","ә-PROK-si-mit-li","Taxminan"],
+      ["Estimate / Estimated","ES-ti-meyt","Baholash / Baholangan"],
+      ["Model / Models","MO-dәl","Model / Modellashtirmoq"],
+      ["Population","po-pyu-LEY-shәn","Aholisi, soni"],
+      ["Bacteria","bak-TIR-iә","Bakteriya"],
+      ["Sample","SAM-pәl","Namuna"],
+      ["Decay","di-KEY","Yemirilish"],
+      ["Predicted","pri-DIK-tid","Bashorat qilingan"],
+      ["Investment / Account","in-VEST-mәnt","Sarmoya / Hisob"],
+      ["Interest","IN-trist","Foiz (bank)"],
+      ["Initial deposit","i-NI-shәl di-PO-zit","Boshlang'ich pul"],
+      ["Value of the equipment","VAL-yu ov dhә i-KWIP-mәnt","Asbob qiymati"]
+    ]
+  },
+  inequality: {
+    name: "Inequality",
+    words: [
+      ["Inequality","in-i-KWO-li-ti","Tengsizlik"],
+      ["Greater than (>)","GREY-tәr dhan","…dan katta"],
+      ["Less than (<)","les dhan","…dan kichik"],
+      ["Greater than or equal to (≥)","GREY-tәr dhan or I-kwәl tu","…dan katta yoki teng"],
+      ["Less than or equal to (≤)","les dhan or I-kwәl tu","…dan kichik yoki teng"],
+      ["At least","at list","kamida"],
+      ["At most","at most","ko'pi bilan"],
+      ["No more than","no mor dhan","…dan ortiq emas"],
+      ["No less than","no les dhan","…dan kam emas"],
+      ["Maximum","MAK-si-mәm","Eng katta (maksimum)"],
+      ["Minimum","MI-ni-mәm","Eng kichik (minimum)"],
+      ["System of inequalities","SIS-tәm ov in-i-KWO-li-tiz","Tengsizliklar sistemasi"],
+      ["Solution","sә-LU-shәn","Yechim"],
+      ["Solution set","sә-LU-shәn set","Yechimlar to'plami"],
+      ["Shaded region","SHEY-did RI-jәn","Bo'yalgan soha"],
+      ["Dashed line","dashd lain","Punktir chiziq"],
+      ["Solid line","SO-lid lain","To'liq chiziq"],
+      ["Region","RI-jәn","Soha"],
+      ["Ordered pair","OR-dәrd per","Tartiblangan juftlik (x,y)"],
+      ["Satisfy","SA-tis-fai","Qanoatlantirmoq"],
+      ["Contains","kәn-TEYNZ","O'z ichiga oladi"],
+      ["Combined total","kәm-BAIND TO-tәl","Birgalikda jami"],
+      ["Per","pәr","har"],
+      ["Each","ich","har bir"],
+      ["Cost","kost","narx"],
+      ["Earn","әrn","topmoq"],
+      ["Spend","spend","sarflamoq"],
+      ["Order","OR-dәr","buyurtma"],
+      ["Goal","gol","maqsad"],
+      ["Charge","charj","to'lov"],
+      ["Possible value","PO-si-bәl VAL-yu","Bo'la oladigan qiymat"],
+      ["Constant","KON-stәnt","O'zgarmas son"],
+      ["Coefficient","ko-i-FI-shәnt","Koeffitsient"],
+      ["Integer","IN-tә-jәr","Butun son"],
+      ["Consecutive integers","kәn-SE-kyu-tiv IN-tә-jәrz","Ketma-ket butun sonlar"],
+      ["Odd integer","od IN-tә-jәr","Toq son"],
+      ["Even integer","I-vәn IN-tә-jәr","Juft son"],
+      ["Sum","sam","Yig'indi"],
+      ["Product","PRO-dakt","Ko'paytma"],
+      ["Difference","DI-frәns","Ayirma"]
+    ]
+  }
+};
+
+/* ============ STATE ============ */
+let selectedTopic = "expr";
+let mode = "mcq";
+let pool = [];           // array of {en,pron,uz}
+let questions = [];      // for mcq
+let qi = 0, correct = 0;
+
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function show(panel){ ["setup","mcq","match","result"].forEach(p=>$(p).classList.toggle("hidden", p!==panel)); }
+
+function buildPool(){
+  const all = $("allTopics").checked;
+  let raw = all ? Object.values(TOPICS).flatMap(t=>t.words) : TOPICS[selectedTopic].words;
+  return raw.map(w=>({en:w[0],pron:w[1],uz:w[2]}));
+}
+
+/* ============ SETUP UI ============ */
+function renderTopics(){
+  const g = $("topicGrid"); g.innerHTML="";
+  Object.entries(TOPICS).forEach(([key,t])=>{
+    const b=document.createElement("button");
+    b.className="chip"+(key===selectedTopic?" active":"");
+    b.style.textAlign="center";
+    b.innerHTML=`${t.name}<span class="count">${t.words.length} ta so'z</span>`;
+    b.onclick=()=>{ if($("allTopics").checked) $("allTopics").checked=false; selectedTopic=key; renderTopics(); };
+    g.appendChild(b);
+  });
+}
+$("allTopics").onchange=()=>renderTopics();
+
+document.querySelectorAll(".mode-btn").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll(".mode-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    mode=btn.dataset.mode;
+  };
+});
+
+$("startBtn").onclick=()=>{
+  pool=buildPool();
+  if(pool.length<4){ alert("Kamida 4 ta so'z kerak."); return; }
+  if(mode==="mcq") startMcq(); else startMatch();
+};
+
+/* ============ MCQ ============ */
+function startMcq(){
+  questions = shuffle([...pool]);
+  qi=0; correct=0;
+  show("mcq");
+  renderMcq();
+}
+function renderMcq(){
+  const q=questions[qi];
+  const enToUz = Math.random()<0.5;
+  $("mcqDir").textContent = enToUz ? "Inglizcha → O'zbekcha" : "O'zbekcha → Inglizcha";
+  $("mcqWord").textContent = enToUz ? q.en : q.uz;
+  $("mcqPron").textContent = enToUz && q.pron ? "["+q.pron+"]" : "";
+  const correctText = enToUz ? q.uz : q.en;
+
+  // distractors from same field
+  const others = shuffle(pool.filter(w=>w!==q)).slice(0,3)
+    .map(w=>enToUz ? w.uz : w.en);
+  const opts = shuffle([correctText, ...others]);
+
+  const box=$("mcqOpts"); box.innerHTML="";
+  const keys=["A","B","C","D"];
+  opts.forEach((txt,i)=>{
+    const b=document.createElement("button");
+    b.className="opt";
+    b.innerHTML=`<span class="k">${keys[i]}</span><span>${txt}</span>`;
+    b.onclick=()=>pickMcq(b,txt,correctText);
+    box.appendChild(b);
+  });
+  $("mcqFb").textContent=""; $("mcqFb").className="feedback";
+  $("mcqNext").classList.add("hidden");
+  $("mcqScore").textContent=`${correct} / ${qi}`;
+  $("mcqBar").style.width=(qi/questions.length*100)+"%";
+}
+function pickMcq(btn,txt,correctText){
+  const buttons=[...$("mcqOpts").children];
+  buttons.forEach(b=>b.disabled=true);
+  if(txt===correctText){
+    btn.classList.add("correct");
+    correct++;
+    $("mcqFb").textContent="To'g'ri! ✓"; $("mcqFb").className="feedback ok";
+  }else{
+    btn.classList.add("wrong");
+    buttons.forEach(b=>{ if(b.textContent.includes(correctText)) b.classList.add("correct"); });
+    $("mcqFb").innerHTML=`Noto'g'ri. <span class="ans-hint">To'g'ri javob: ${correctText}</span>`;
+    $("mcqFb").className="feedback bad";
+  }
+  $("mcqScore").textContent=`${correct} / ${qi+1}`;
+  $("mcqNext").classList.remove("hidden");
+}
+$("mcqNext").onclick=()=>{
+  qi++;
+  if(qi>=questions.length){ finish(correct, questions.length); }
+  else renderMcq();
+};
+$("mcqQuit").onclick=()=>{ if(confirm("O'yindan chiqasizmi?")) show("setup"); };
+
+/* ============ MATCHING ============ */
+let matchBatch=[], matchSel=null, matchDone=0, matchTotalPairs=0, matchSolvedInBatch=0;
+const BATCH=5;
+let matchQueue=[];
+
+function startMatch(){
+  matchQueue=shuffle([...pool]);
+  matchDone=0; correct=0; matchTotalPairs=matchQueue.length;
+  show("match");
+  nextMatchBatch();
+}
+function nextMatchBatch(){
+  matchBatch=matchQueue.slice(matchDone, matchDone+BATCH);
+  matchSel=null; matchSolvedInBatch=0;
+  if(matchBatch.length===0){ finish(correct, matchTotalPairs); return; }
+  renderMatch();
+}
+function renderMatch(){
+  const left=$("matchLeft"), right=$("matchRight");
+  left.innerHTML=""; right.innerHTML="";
+  const enToUz = Math.random()<0.5; // direction per batch
+  const leftItems = shuffle(matchBatch.map(w=>({w, txt:enToUz?w.en:w.uz, side:"L"})));
+  const rightItems = shuffle(matchBatch.map(w=>({w, txt:enToUz?w.uz:w.en, side:"R"})));
+
+  function tile(item,container){
+    const d=document.createElement("div");
+    d.className="mtile";
+    d.textContent=item.txt;
+    d.onclick=()=>pickMatch(d,item);
+    d._w=item.w; d._side=item.side;
+    container.appendChild(d);
+  }
+  leftItems.forEach(it=>tile(it,left));
+  rightItems.forEach(it=>tile(it,right));
+
+  $("matchFb").textContent=""; $("matchFb").className="feedback";
+  $("matchNext").classList.add("hidden");
+  $("matchScore").textContent=`${matchDone} / ${matchTotalPairs}`;
+  $("matchBar").style.width=(matchDone/matchTotalPairs*100)+"%";
+}
+function pickMatch(tile,item){
+  if(tile.classList.contains("done")) return;
+  if(!matchSel){
+    if(item.side!=="L"){ // require start from left, but allow either — flip
+    }
+    clearSel();
+    tile.classList.add("sel");
+    matchSel={tile,item};
+    return;
+  }
+  if(matchSel.tile===tile){ tile.classList.remove("sel"); matchSel=null; return; }
+  // need one from each column
+  if(matchSel.item.side===item.side){
+    clearSel(); tile.classList.add("sel"); matchSel={tile,item}; return;
+  }
+  // evaluate
+  const ok = matchSel.item.w===item.w;
+  const t1=matchSel.tile, t2=tile;
+  if(ok){
+    correct++; matchDone++; matchSolvedInBatch++;
+    [t1,t2].forEach(t=>{ t.classList.add("flash-ok"); });
+    setTimeout(()=>{ [t1,t2].forEach(t=>{ t.classList.remove("flash-ok","sel"); t.classList.add("done"); }); },350);
+    $("matchScore").textContent=`${matchDone} / ${matchTotalPairs}`;
+    if(matchSolvedInBatch===matchBatch.length){
+      $("matchFb").textContent="To'plam tugadi! ✓"; $("matchFb").className="feedback ok";
+      $("matchBar").style.width=(matchDone/matchTotalPairs*100)+"%";
+      if(matchDone>=matchTotalPairs){ setTimeout(()=>finish(correct,matchTotalPairs),500); }
+      else $("matchNext").classList.remove("hidden");
+    }
+  }else{
+    [t1,t2].forEach(t=>t.classList.add("flash-bad"));
+    $("matchFb").textContent="Noto'g'ri juft, qaytadan urinib ko'ring."; $("matchFb").className="feedback bad";
+    setTimeout(()=>{ [t1,t2].forEach(t=>t.classList.remove("flash-bad","sel")); $("matchFb").textContent=""; },600);
+  }
+  matchSel=null;
+}
+function clearSel(){ document.querySelectorAll("#match .mtile.sel").forEach(t=>t.classList.remove("sel")); }
+$("matchNext").onclick=()=>nextMatchBatch();
+$("matchQuit").onclick=()=>{ if(confirm("O'yindan chiqasizmi?")) show("setup"); };
+
+/* ============ RESULT ============ */
+function finish(c,total){
+  const pct=Math.round(c/total*100);
+  $("resPct").textContent=pct+"%";
+  $("resLine").textContent=`${total} tadan ${c} ta to'g'ri`;
+  let msg;
+  if(pct===100) msg="Mukammal! 🏆";
+  else if(pct>=80) msg="Ajoyib natija! 🎉";
+  else if(pct>=60) msg="Yaxshi, yana mashq qiling 💪";
+  else msg="Takrorlash kerak — qaytadan urinib ko'ring 📚";
+  $("resMsg").textContent=msg;
+  show("result");
+}
+$("resAgain").onclick=()=>{ if(mode==="mcq") startMcq(); else startMatch(); };
+$("resHome").onclick=()=>show("setup");
+
+/* ============ INIT ============ */
+renderTopics();
+show("setup");
+</script>
+</body>
+</html>
